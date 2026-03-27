@@ -1,7 +1,7 @@
 const http = require("http");
 const express = require("express");
 const path = require("path");
-const logger = require("morgan");
+const logger = require("morgan"); // HTTP 请求日志中间件(开发环境)
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
 const helmet = require("helmet");

@@ -33,7 +33,7 @@ EmailHandler.prototype.replyEmailForMessage = function (email, wd = "留言", ms
         },
         (error) => {
             console.log(`${wd}通过邮件发送失败`, error);
-        }
+        },
     );
 };
 

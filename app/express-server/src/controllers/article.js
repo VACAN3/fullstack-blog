@@ -1,20 +1,23 @@
 const express = require("express");
 
 const router = express.Router();
-const { query, matchedData, body } = require("express-validator");
-const indexSQL = require("../sql");
+const { query, body, matchedData } = require("express-validator"); // 用于校验请求参数的工具
+const indexSQL = require("../sql"); // 导入所有写好的 SQL 查询语句模板
+const errcode = require("../utils/errcode"); // 导入统一错误码
+const dbUtils = require("../utils/db"); // 导入数据库操作封装（查询、事务等）
 const utilsHelper = require("../utils/utils");
-const errcode = require("../utils/errcode");
-const dbUtils = require("../utils/db");
-const { validateInterceptor } = require("../utils/validate");
-const { parseToken } = require("../utils/auth");
+const { validateInterceptor } = require("../utils/validate"); // 校验拦截器（如果参数不合法，直接在这里拦截返回错误）
+const { parseToken } = require("../utils/auth"); // 用于解析用户 Token，判断是否登录
 
 /**
  * @description 根据传入的count获取阅读排行top N的文章
  */
 router.get("/top_read", [query("count").notEmpty().isNumeric().toInt(), validateInterceptor], (req, res, next) => {
+    // 1. 获取安全的参数(matchedData(req)会返回一个对象，里面只包含那些经过了前面规则验证的参数)
     const { count } = matchedData(req);
+    // 2. 查库
     dbUtils.query({ sql: indexSQL.GetTopRead, values: [count] }).then(({ results }) => {
+        // 3. 返回结果
         if (results) {
             res.send({
                 code: "0",
@@ -33,12 +36,15 @@ router.get("/top_read", [query("count").notEmpty().isNumeric().toInt(), validate
  * @description 分页查询文章
  */
 router.get(
+    // 匹配规则（路由路径）
     "/page",
+    // 中间件
     [
         query("pageNo").optional().isNumeric().toInt().default(1),
         query("pageSize").optional().isNumeric().toInt().default(10),
         validateInterceptor,
     ],
+    // handler
     (req, res, next) => {
         const { pageNo, pageSize } = matchedData(req);
         dbUtils.query({ sql: indexSQL.GetPagedArticle, values: [(pageNo - 1) * pageSize, pageSize] }).then(({ results }) => {
@@ -113,6 +119,7 @@ router.get("/neighbors", [query("id").notEmpty().isNumeric().toInt(), validateIn
 
 /**
  * @description 上报阅读记录
+ * 前端每展示一次文章，调用此接口给阅读量 +1
  */
 router.put("/update_read_num", [body("id").isInt(), validateInterceptor], (req, res, next) => {
     const { id } = matchedData(req);
@@ -301,6 +308,8 @@ router.get(
 
 /**
  * @description 发表文章
+ * 整个 /add 接口其实就是一个严谨的流水线：
+ * 校验参数 -> 开启事务 -> 存文章拿 ID -> 存新分类并绑定 -> 绑定旧分类 -> 检查/存新标签并绑定 -> 成功则提交，失败则【全部撤销】（事务特性）
  */
 router.post(
     "/add",
@@ -328,10 +337,13 @@ router.post(
             oldCategoryIds,
             tags,
         } = matchedData(req);
+        // 拿到数据库连接准备开启事务
         dbUtils.getConnection(res).then((connection) => {
             let articleId;
             let newCategoryIds = [];
             let tagIDs = [];
+
+            // 任务列表
             const allTaskList = [
                 {
                     // 任务1：插入文章表
@@ -346,13 +358,14 @@ router.post(
                                 false,
                             )
                             .then(({ results }) => {
-                                articleId = results.insertId;
+                                articleId = results.insertId; // 🌟 核心：拿到刚插入的文章的 ID
                             });
                     },
                     children: [
                         newCategories
                             ? {
                                   // 任务1-2：如果存在新的分类，插入分类表
+                                  // 遍历 newCategories ，把每个新分类插入到 category 表中。插入成功后，收集它们在数据库里生成的新 ID，存入 newCategoryIds 数组。
                                   task() {
                                       const addCategoryTaskList = newCategories.map((item) =>
                                           dbUtils.query({ sql: indexSQL.AddCategories, values: [item] }, connection, false),
@@ -365,6 +378,7 @@ router.post(
                                   children: [
                                       {
                                           // 任务1-2-1：插入文章分类关系表
+                                          // 拿到了新分类的 ID 后，遍历它们，把 articleId 和 categoryId 一对一地插入到 article_category 关系表中（这叫“绑定关系”）
                                           task() {
                                               const addArticleCategoryTaskList = newCategoryIds.map((item) =>
                                                   dbUtils.query(
@@ -424,6 +438,8 @@ router.post(
                     ],
                 },
             ];
+
+            // 执行事务与响应
             const handledTaskList = utilsHelper.handlePromiseList(allTaskList);
             dbUtils.execTransaction(connection, handledTaskList).then(
                 (ress) => {
@@ -484,6 +500,7 @@ router.put(
             newCategories,
             relatedCategoryIDs,
         } = matchedData(req);
+        // 事务，手动链接
         dbUtils.getConnection(res).then((connection) => {
             let tagIDs = [];
             let categoryIDs = [];
@@ -628,7 +645,9 @@ router.put(
  * @description 处理分类和标签信息
  */
 function handleCategoryAndTag(item) {
-    // 处理分类
+    // 处理分类：
+    // 因为数据库联表查询时，可能把多个分类/标签 ID 和名称用空格拼成了一个字符串返回（例如 "1 2", "前端 Node"）
+    // 所以这里把字符串通过空格切割（split），然后再映射成对象数组：[{id: 1, categoryName: "前端"}, ...]
     const categoryIDs = item.categoryIDs.split(" ").map((id) => +id);
     const categoryNames = item.categoryNames.split(" ");
     item.categories = categoryIDs.map((cateID, index) => ({
@@ -644,6 +663,7 @@ function handleCategoryAndTag(item) {
         id: tagID,
         tagName: tagNames[index],
     }));
+    // 删掉原本拼接的冗余字符串字段
     delete item.tagIDs;
     delete item.tagNames;
 }

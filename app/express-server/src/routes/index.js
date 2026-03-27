@@ -9,8 +9,9 @@ const CommentController = require("../controllers/comment");
 const ReplyController = require("../controllers/reply");
 const ChatgptController = require("../controllers/chatgpt");
 
+// 路由分发挂载
 module.exports = function (app) {
-    app.use(BaseController);
+    app.use(BaseController); // 先经过基础 Controller (全局鉴权拦截)
     app.use("/validator", ValidatorController);
     app.use("/user", UserController);
     app.use("/banner", BannerController);

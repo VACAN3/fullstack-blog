@@ -13,11 +13,11 @@ const pool = mysql.createPool({
 });
 
 pool.on("connection", (connection) => {
-    // console.log('取得连接');
+    console.log("db取得连接");
 });
 
 pool.on("release", (connection) => {
-    // console.log('释放了连接');
+    console.log("db释放了连接");
 });
 
 pool.on("error", (err) => {
@@ -98,14 +98,17 @@ function query(options, connection, release) {
  */
 function execTransaction(connection, task) {
     return new Promise((resolve, reject) => {
+        // 开启事务
         connection.beginTransaction((err) => {
             if (err) {
                 throw err;
             }
             task.then(
                 (resp) => {
+                    // 提交事务
                     connection.commit((err) => {
                         if (err) {
+                            // 提交失败，回滚事务
                             connection.rollback(() => {
                                 throw err;
                             });
@@ -115,17 +118,20 @@ function execTransaction(connection, task) {
                     });
                 },
                 (err) => {
+                    // 回滚事务
                     connection.rollback(() => {
                         throw err;
                     });
                 },
             ).catch((err) => {
+                // 回滚事务
                 connection.rollback(() => {
                     throw err;
                 });
             });
         });
     }).finally(() => {
+        // 事务结束，释放连接
         connection.release();
     });
 }
