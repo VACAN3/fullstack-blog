@@ -12,6 +12,7 @@ const { parseToken } = require("../utils/auth"); // 用于解析用户 Token，�
 /**
  * @description 根据传入的count获取阅读排行top N的文章
  */
+// values: [...] 会绑定到 SQL 里的 ? 占位符，底层走 connection.query(options, cb)
 router.get("/top_read", [query("count").notEmpty().isNumeric().toInt(), validateInterceptor], (req, res, next) => {
     // 1. 获取安全的参数(matchedData(req)会返回一个对象，里面只包含那些经过了前面规则验证的参数)
     const { count } = matchedData(req);
@@ -355,7 +356,7 @@ router.post(
                                     values: [articleTitle, articleText, summary, authorId, poster, _private],
                                 },
                                 connection,
-                                false,
+                                false, // 先不要自动 release，事务结束再统一释放，后面也是这个道理
                             )
                             .then(({ results }) => {
                                 articleId = results.insertId; // 🌟 核心：拿到刚插入的文章的 ID

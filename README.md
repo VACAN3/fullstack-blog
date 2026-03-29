@@ -68,7 +68,7 @@ Hello，这是[Vue3+TS+Node打造个人博客](https://juejin.cn/column/71774029
 - 后台维护功能：文章管理，创作，评论管理及审核，留言管理及审核，分类管理，标签管理
 
 ## 全局依赖
-
+规范引导你写 Git commit message
 ```shell
 pnpm add -g commitizen
 ```
