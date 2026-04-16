@@ -49,8 +49,10 @@ services:
       - ./.prettierignore:/usr/src/fullstack-blog/.prettierignore
     environment:
       - NODE_ENV=development
-      - VITE_APP_BACKEND_SERVER=http://172.22.192.1:8012
-      - VITE_APP_SOCKET_SERVER=http://172.22.192.1:8012
+      # - VITE_APP_BACKEND_SERVER=http://172.22.192.1:8012
+      # - VITE_APP_SOCKET_SERVER=http://172.22.192.1:8012
+      - VITE_APP_BACKEND_SERVER=http://express-server:8002
+      - VITE_APP_SOCKET_SERVER=http://express-server:8002
 
   express-server:
     restart: always

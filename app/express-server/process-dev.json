@@ -6,7 +6,7 @@
             "env": {
                 "NODE_ENV": "development",
                 "PORT": 8002,
-                "MYSQL_ROOT_PASSWORD": "jwb*4313139",
+                "MYSQL_ROOT_PASSWORD": "!QAZ2wsx",
                 "MYSQL_DATABASE": "blog_db"
             },
             "watch": true,

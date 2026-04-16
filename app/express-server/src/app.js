@@ -3,8 +3,8 @@ const express = require("express");
 const path = require("path");
 const logger = require("morgan"); // HTTP 请求日志中间件(开发环境)
 const cookieParser = require("cookie-parser");
-const session = require("express-session");
-const helmet = require("helmet");
+const session = require("express-session"); // session 中间件, 用于存储用户登录状态
+const helmet = require("helmet"); // 增加 HTTP 安全头
 // const compression = require('compression');
 const routeMiddleware = require("./routes/index");
 const { startWs } = require("./utils/ws");
@@ -34,6 +34,7 @@ app.use(helmet());
 app.use(sesisonMiddleware);
 // 日志中间件
 app.use(logger("dev"));
+// 全局中间件：所有请求到达路由之前，都会先经过这里被解析
 // parse application/json，express@4.16.0内置，替代了 body-parser
 app.use(express.json());
 // parse application/x-www-form-urlencoded，替代了 body-parser
@@ -45,7 +46,7 @@ app.use(express.static(path.join(__dirname, "public")));
 // 路由中间件
 routeMiddleware(app);
 
-server.listen(app.get("port"), () => {
+server.listen(app.get("port"), "0.0.0.0", () => {
     console.log(`Express server listening on port ${app.get("port")}`);
 });
 

@@ -25,7 +25,9 @@ router.get(
         validateInterceptor,
     ],
     (req, res, next) => {
-        const { pageNo, pageSize, id } = matchedData(req);
+        const { pageNo: _pageNo, pageSize: _pageSize, id } = matchedData(req);
+        const pageNo = _pageNo ?? 1;
+        const pageSize = _pageSize ?? 10;
         dbUtils.getConnection(res).then((connection) => {
             const sql = id ? indexSQL.GetCommentsByArticleID : indexSQL.GetMessagesApproved;
             const sqlParams = id ? [id, (pageNo - 1) * pageSize, pageSize, id] : [(pageNo - 1) * pageSize, pageSize];

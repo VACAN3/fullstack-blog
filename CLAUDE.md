@@ -10,9 +10,10 @@ For detailed coding conventions, API patterns, and testing guidelines, see [AGEN
 pnpm install                              # Install all dependencies
 
 # Development
-pnpm fullstack:dev                        # Run vite-vue3 + nest-server together (requires MySQL)
+pnpm fullstack:dev                        # Run vite-vue3 + express-server together (requires MySQL)
 pnpm vite-vue3:dev                        # Frontend only (Vue 3 + Vite)
-pnpm nest-server:dev                      # Backend only (NestJS)
+pnpm express-server:dev                    # Backend only (Express)
+# pnpm nest-server:dev                      # Backend only (NestJS)
 
 # Build
 pnpm vite-vue3:build                      # Build main frontend

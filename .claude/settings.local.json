@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl *)",
+      "Bash(netstat -ano)",
+      "Bash(powershell *)",
+      "Bash(pnpm --filter express-server pm2 list)",
+      "Bash(pm2 list *)",
+      "Bash(pm2 logs *)",
+      "Bash(pm2 stop *)",
+      "Bash(pm2 delete *)",
+      "Bash(node src/app.js)",
+      "Bash(PORT=8002 node src/app.js)",
+      "Bash(ls -la E:/m/fullstack-blog/.env*)",
+      "Bash(dir E:\\\\m\\\\fullstack-blog\\\\.env*)",
+      "Bash(MYSQL_ROOT_PASSWORD='!QAZ2wsx' MYSQL_DATABASE='blog_db' PORT=8002 pm2 start src/app.js --name blog --watch false)",
+      "Bash(pm2 restart *)",
+      "Bash(pm2 status *)",
+      "Bash(tasklist /FI \"PID eq 38404\")",
+      "Bash(node *)",
+      "Bash(mysql *)",
+      "Bash(MYSQL_ROOT_PASSWORD='!QAZ2wsx' MYSQL_DATABASE='blog_db' PORT=8002 pm2 start src/app.js --name blog)"
+    ]
+  }
+}
